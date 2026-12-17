@@ -1,49 +1,49 @@
-# Documentation utilisateur
+# User documentation
 
-## Services fournis
+## Provided services
 
-La stack Inception héberge un site WordPress accessible en HTTPS. Elle contient trois services :
+The Inception stack hosts a WordPress website reachable over HTTPS. It contains three services:
 
-- **NGINX** : reçoit les connexions sur le port 443 et chiffre les échanges en TLS 1.2 ou 1.3.
-- **WordPress** : génère les pages du site et gère les comptes et les commentaires.
-- **MariaDB** : stocke les données du site.
+- **NGINX**: receives connections on port 443 and encrypts the exchanges with TLS 1.2 or 1.3.
+- **WordPress**: generates the site's pages and manages accounts and comments.
+- **MariaDB**: stores the site's data.
 
-## Démarrer et arrêter le projet
+## Starting and stopping the project
 
-Depuis la racine du projet :
+From the project root:
 
-- `make` : lance tous les services. Au premier lancement, la base est initialisée et WordPress est installé.
-- `make stop` : met les services en pause, sans les supprimer.
-- `make start` : relance les services arrêtés.
-- `make down` : arrête et supprime les conteneurs. Les données sont conservées.
+- `make`: starts all services. On first launch, the database is initialized and WordPress is installed.
+- `make stop`: pauses the services without removing them.
+- `make start`: restarts stopped services.
+- `make down`: stops and removes the containers. The data is kept.
 
-## Accéder au site
+## Accessing the site
 
-Ouvrir `https://abaptist.42.fr` dans le navigateur. Le certificat étant auto-signé, le navigateur affiche un avertissement : il faut l'accepter pour continuer.
+Open `https://abaptist.42.fr` in your browser. The certificate is self-signed, so the browser shows a warning: you must accept it to continue.
 
-L'administration est accessible à l'adresse `https://abaptist.42.fr/wp-admin`.
+The administration area is at `https://abaptist.42.fr/wp-admin`.
 
-## Gérer les identifiants
+## Managing credentials
 
-Il existe deux comptes WordPress :
+There are two WordPress accounts:
 
-- un **administrateur**, dont le nom est défini par `WP_ADMIN_USER` dans `srcs/.env` ;
-- un **utilisateur simple**, avec le rôle auteur, dont le nom est défini par `WP_USER`.
+- an **administrator**, whose name is set by `WP_ADMIN_USER` in `srcs/.env`;
+- a **basic user** with the author role, whose name is set by `WP_USER`.
 
-Les mots de passe sont dans le fichier `secrets/credentials.txt`, sous les clés `WP_ADMIN_PASSWORD` et `WP_USER_PASSWORD`. Ce fichier ne doit jamais être partagé ni versionné.
+Passwords are in `secrets/credentials.txt`, under the keys `WP_ADMIN_PASSWORD` and `WP_USER_PASSWORD`. This file must never be shared or versioned.
 
-Pour changer un mot de passe WordPress, utilise l'interface d'administration plutôt que le fichier : le fichier ne sert qu'à l'installation initiale.
+To change a WordPress password, use the administration interface rather than the file: the file is only used for the initial installation.
 
-## Vérifier que les services fonctionnent
+## Checking that the services work
 
-- `make ps` : affiche les trois conteneurs (`mariadb`, `wordpress`, `nginx`). Ils doivent tous être dans l'état `Up`.
-- `make logs` : affiche les journaux. Utilise `Ctrl+C` pour quitter.
-- Ouvrir le site dans le navigateur : la page d'accueil doit s'afficher.
+- `make ps`: shows the three containers (`mariadb`, `wordpress`, `nginx`). They must all be in the `Up` state.
+- `make logs`: shows the logs. Use `Ctrl+C` to exit.
+- Open the site in the browser: the home page must load.
 
-## Commentaires
+## Comments
 
-Les commentaires sont enregistrés dans la base de données. Ils apparaissent pour tous les visiteurs une fois validés par un administrateur : un commentaire en attente de modération n'est visible que depuis l'administration.
+Comments are saved in the database. They are visible to all visitors once an administrator approves them: a comment awaiting moderation is only visible from the administration area.
 
-## Où sont stockées les données
+## Where the data is stored
 
-Les données persistantes sont dans `~/data/mariadb` (base de données) et `~/data/wordpress` (fichiers du site). Ne supprime pas ces dossiers à la main : cela efface le site et ses commentaires. La commande `make fclean` les supprime aussi.
+Persistent data is in `~/data/mariadb` (database) and `~/data/wordpress` (site files). Do not delete these folders by hand: this erases the site and its comments. The `make fclean` command deletes them too.

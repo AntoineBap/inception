@@ -1,30 +1,30 @@
-# Documentation développeur
+# Developer documentation
 
-## Prérequis
+## Prerequisites
 
-- Une machine virtuelle Debian 12 (bookworm).
-- Docker Engine et le plugin `docker compose`.
+- A Debian 12 (bookworm) virtual machine.
+- Docker Engine and the `docker compose` plugin.
 - `make`.
-- L'utilisateur est dans le groupe `docker`, pour lancer Docker sans `sudo`.
-- La ligne `127.0.0.1 abaptist.42.fr` dans `/etc/hosts`.
+- The user is in the `docker` group, so Docker can run without `sudo`.
+- The line `127.0.0.1 abaptist.42.fr` in `/etc/hosts`.
 
-## Mise en place à partir de zéro
+## Setup from scratch
 
-1. Cloner le dépôt dans `~/inception`.
-2. Créer le dossier `secrets/` à la racine avec les fichiers `db_root_password.txt`, `db_password.txt` et `credentials.txt`. Le dernier contient les lignes `WP_ADMIN_PASSWORD=...` et `WP_USER_PASSWORD=...`.
-3. Créer `srcs/.env` avec les variables `DOMAIN_NAME`, `MYSQL_DATABASE`, `MYSQL_USER`, `WORDPRESS_DB_HOST`, `WP_TITLE`, `WP_ADMIN_USER`, `WP_ADMIN_EMAIL`, `WP_USER` et `WP_USER_EMAIL`.
-4. Vérifier que `secrets/` et `srcs/.env` sont dans `.gitignore`.
-5. Lancer `make`.
+1. Clone the repository into `~/inception`.
+2. Create the `secrets/` folder at the root with the files `db_root_password.txt`, `db_password.txt`, and `credentials.txt`. The last one contains the lines `WP_ADMIN_PASSWORD=...` and `WP_USER_PASSWORD=...`.
+3. Create `srcs/.env` with the variables `DOMAIN_NAME`, `MYSQL_DATABASE`, `MYSQL_USER`, `WORDPRESS_DB_HOST`, `WP_TITLE`, `WP_ADMIN_USER`, `WP_ADMIN_EMAIL`, `WP_USER`, and `WP_USER_EMAIL`.
+4. Check that `secrets/` and `srcs/.env` are listed in `.gitignore`.
+5. Run `make`.
 
-## Structure du projet
+## Project structure
 
 ```
 inception/
-├── Makefile                      cibles de construction et de gestion
-├── secrets/                      mots de passe, non versionné
+├── Makefile                      build and management targets
+├── secrets/                      passwords, not versioned
 └── srcs/
-    ├── .env                      variables d'environnement, non versionné
-    ├── docker-compose.yml        services, volumes, réseau et secrets
+    ├── .env                      environment variables, not versioned
+    ├── docker-compose.yml        services, volumes, network and secrets
     └── requirements/
         ├── mariadb/
         │   ├── Dockerfile
@@ -39,25 +39,25 @@ inception/
             └── conf/nginx.conf
 ```
 
-## Fichiers de configuration
+## Configuration files
 
-- **`docker-compose.yml`** : décrit les trois services, leurs images et conteneurs, leur ordre de démarrage (`depends_on`), leurs secrets et leurs volumes. Il déclare aussi le réseau `inception` (pilote `bridge`).
-- **`srcs/.env`** : configuration non sensible, injectée comme variables d'environnement.
-- **`secrets/`** : mots de passe, montés dans `/run/secrets/` au démarrage des conteneurs qui en ont besoin.
-- **`conf/`** : configuration de chaque service, copiée dans l'image au build.
-- **`tools/entrypoint.sh`** : script de démarrage de MariaDB et WordPress. Il vérifie l'état initial, puis lance le service principal avec `exec`, qui devient PID 1.
+- **`docker-compose.yml`**: describes the three services, their images and containers, their startup order (`depends_on`), their secrets, and their volumes. It also declares the `inception` network (`bridge` driver).
+- **`srcs/.env`**: non-sensitive configuration, injected as environment variables.
+- **`secrets/`**: passwords, mounted in `/run/secrets/` when the containers that need them start.
+- **`conf/`**: configuration of each service, copied into the image at build time.
+- **`tools/entrypoint.sh`**: startup script for MariaDB and WordPress. It checks the initial state, then starts the main service with `exec`, which makes it PID 1.
 
-## Construire et lancer
+## Building and starting
 
-- `make` : crée `~/data/mariadb` et `~/data/wordpress`, puis exécute `docker compose -f srcs/docker-compose.yml up -d --build`.
-- Pour reconstruire un seul service après une modification :
+- `make`: creates `~/data/mariadb` and `~/data/wordpress`, then runs `docker compose -f srcs/docker-compose.yml up -d --build`.
+- To rebuild a single service after a change:
 
 ```
 docker compose -f srcs/docker-compose.yml build nginx
 docker compose -f srcs/docker-compose.yml up -d nginx
 ```
 
-## Commandes utiles
+## Useful commands
 
 ```
 docker ps
@@ -70,18 +70,18 @@ docker volume inspect srcs_mariadb_data
 docker network inspect srcs_inception
 ```
 
-Le projet Compose s'appelle `srcs`, d'où le préfixe `srcs_` sur les volumes et le réseau.
+The Compose project is named `srcs`, hence the `srcs_` prefix on volumes and the network.
 
-## Gestion des données
+## Data management
 
-- `mariadb_data` est monté sur `/var/lib/mysql` dans le conteneur MariaDB.
-- `wordpress_data` est monté sur `/var/www/html` dans WordPress, et en lecture dans NGINX pour servir les fichiers statiques.
-- Les données sont stockées dans `~/data/mariadb` et `~/data/wordpress`, grâce à l'option `device` des volumes.
-- `make down` garde les données. `make fclean` les supprime, et il faut donc le réserver aux remises à zéro complètes.
+- `mariadb_data` is mounted on `/var/lib/mysql` in the MariaDB container.
+- `wordpress_data` is mounted on `/var/www/html` in the WordPress container, and read-only in NGINX to serve static files.
+- The data is stored in `~/data/mariadb` and `~/data/wordpress`, through the `device` option of the volumes.
+- `make down` keeps the data. `make fclean` deletes it, so reserve it for a complete reset.
 
-## Limites connues
+## Known limitations
 
-- Le certificat TLS est auto-signé, donc le navigateur affiche un avertissement.
-- Les volumes utilisent l'option `o: bind` dans `driver_opts` pour stocker les données dans `~/data`. Docker les considère comme des volumes nommés, mais un bind mount est utilisé en dessous.
-- Le mot de passe de la base est passé en argument à certaines commandes (`mariadb-admin`, `wp`). Il peut apparaître brièvement dans la liste des processus.
-- `wp-config.php` contient le mot de passe de la base en clair, dans le volume `wordpress_data`.
+- The TLS certificate is self-signed, so the browser shows a warning.
+- The volumes use the `o: bind` option in `driver_opts` to store the data in `~/data`. Docker treats them as named volumes, but a bind mount is used underneath.
+- The database password is passed as an argument to some commands (`mariadb-admin`, `wp`). It may briefly appear in the process list.
+- `wp-config.php` contains the database password in plain text, inside the `wordpress_data` volume.
