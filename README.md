@@ -4,23 +4,23 @@
 
 ## Description
 
-Inception est un projet d'administration système : mettre en place, avec Docker Compose, une petite infrastructure web dans une machine virtuelle. La stack héberge un site WordPress derrière un serveur NGINX en HTTPS, avec une base de données MariaDB.
+Inception is a system administration project: set up a small web infrastructure inside a virtual machine using Docker Compose. The stack hosts a WordPress website behind an NGINX server over HTTPS, backed by a MariaDB database.
 
-Chaque service tourne dans son propre conteneur, construit à partir d'un Dockerfile écrit à la main sur Debian 12 (bookworm) :
+Each service runs in its own container, built from a Dockerfile written by hand on Debian 12 (bookworm):
 
-- **NGINX** : seul point d'entrée, il écoute sur le port 443 en TLS 1.2 et 1.3 uniquement.
-- **WordPress + PHP-FPM** : il génère les pages du site. NGINX lui transmet les requêtes PHP.
-- **MariaDB** : il stocke les données de WordPress (articles, utilisateurs, commentaires).
+- **NGINX**: the only entry point; it listens on port 443 with TLS 1.2 and 1.3 only.
+- **WordPress + PHP-FPM**: it generates the website's pages. NGINX forwards the PHP requests to it.
+- **MariaDB**: it stores WordPress data (posts, users, comments).
 
-Les trois conteneurs sont reliés par le réseau Docker `inception`. Les données persistantes sont stockées dans deux volumes nommés.
+The three containers are connected through the `inception` Docker network. Persistent data is stored in two named volumes.
 
 ## Instructions
 
-### Prérequis
+### Prerequisites
 
-- Une machine virtuelle Debian 12 (ou une Debian stable équivalente).
-- Docker Engine, le plugin `docker compose`, et `make`.
-- La ligne suivante dans `/etc/hosts` :
+- A Debian 12 virtual machine (or an equivalent stable Debian).
+- Docker Engine, the `docker compose` plugin, and `make`.
+- The following line in `/etc/hosts`:
 
 ```
 127.0.0.1 abaptist.42.fr
@@ -28,9 +28,9 @@ Les trois conteneurs sont reliés par le réseau Docker `inception`. Les donnée
 
 ### Installation
 
-1. Cloner le dépôt dans `~/inception`.
-2. Créer le dossier `secrets/` à la racine, avec trois fichiers : `db_root_password.txt`, `db_password.txt` et `credentials.txt`. Ce dernier contient `WP_ADMIN_PASSWORD` et `WP_USER_PASSWORD`. Ces fichiers ne sont jamais versionnés.
-3. Créer `srcs/.env` avec les variables suivantes :
+1. Clone the repository into `~/inception`.
+2. Create the `secrets/` folder at the root, with three files: `db_root_password.txt`, `db_password.txt`, and `credentials.txt`. The last one contains `WP_ADMIN_PASSWORD` and `WP_USER_PASSWORD`. These files are never versioned.
+3. Create `srcs/.env` with the following variables:
 
 ```
 DOMAIN_NAME=abaptist.42.fr
@@ -38,48 +38,48 @@ MYSQL_DATABASE=wordpress
 MYSQL_USER=wpuser
 WORDPRESS_DB_HOST=mariadb
 WP_TITLE=Inception
-WP_ADMIN_USER=<nom de l'administrateur>
-WP_ADMIN_EMAIL=<e-mail de l'administrateur>
-WP_USER=<nom de l'utilisateur simple>
-WP_USER_EMAIL=<e-mail de l'utilisateur simple>
+WP_ADMIN_USER=<administrator name>
+WP_ADMIN_EMAIL=<administrator email>
+WP_USER=<basic user name>
+WP_USER_EMAIL=<basic user email>
 ```
 
-4. Lancer la stack depuis la racine :
+4. Start the stack from the root folder:
 
 ```
 make
 ```
 
-5. Ouvrir `https://abaptist.42.fr` dans le navigateur, puis accepter l'avertissement lié au certificat auto-signé.
+5. Open `https://abaptist.42.fr` in your browser, then accept the warning about the self-signed certificate.
 
-### Commandes du Makefile
+### Makefile commands
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `make` ou `make up` | Crée les dossiers de données, construit les images et lance les conteneurs |
-| `make down` | Arrête et supprime les conteneurs et le réseau, sans toucher aux données |
-| `make stop` / `make start` | Met en pause ou relance les conteneurs existants |
-| `make ps` | Affiche l'état des services |
-| `make logs` | Affiche les journaux en continu |
-| `make clean` | Arrête la stack et supprime les images |
-| `make fclean` | Supprime tout, y compris les volumes et les données dans `~/data` |
-| `make re` | Équivaut à `fclean` puis `make` |
+| `make` or `make up` | Creates the data folders, builds the images and starts the containers |
+| `make down` | Stops and removes the containers and the network, without touching the data |
+| `make stop` / `make start` | Pauses or resumes the existing containers |
+| `make ps` | Shows the state of the services |
+| `make logs` | Shows the logs continuously |
+| `make clean` | Stops the stack and removes the images |
+| `make fclean` | Removes everything, including the volumes and the data in `~/data` |
+| `make re` | Equivalent to `fclean` followed by `make` |
 
 ## Resources
 
-Documentation de référence :
+Reference documentation:
 
-- Docker : https://docs.docker.com
-- Docker Compose : https://docs.docker.com/compose
-- MariaDB : https://mariadb.org/documentation
-- NGINX : https://nginx.org/en/docs
-- PHP-FPM : https://www.php.net/manual/en/install.fpm.php
-- WP-CLI : https://wp-cli.org
-- WordPress : https://wordpress.org/documentation
+- Docker: https://docs.docker.com
+- Docker Compose: https://docs.docker.com/compose
+- MariaDB: https://mariadb.org/documentation
+- NGINX: https://nginx.org/en/docs
+- PHP-FPM: https://www.php.net/manual/en/install.fpm.php
+- WP-CLI: https://wp-cli.org
+- WordPress: https://wordpress.org/documentation
 
-### Usage de l'IA
+### Use of AI
 
-J'ai utilisé Claude (Anthropic) pour comprendre les concepts (conteneurs, PID 1, volumes, réseaux), pour relire des configurations et pour déboguer des erreurs de build et de démarrage. Les fichiers ont été écrits, testés et compris par l'auteur. Les explications de l'IA ont été vérifiées avant d'être appliquées.
+I used Claude to understand the key concepts of Docker (containers, PID 1, volumes, networks), with it acting like a private tutor: guiding me toward the answer without giving it to me directly. The AI's explanations were verified before being applied, across several sources. This README was formatted with the help of AI, but its content was written overwhelmingly by myself.
 
 ## Project description
 
@@ -91,7 +91,7 @@ Internet ──443──▶ [nginx] ──9000──▶ [wordpress] ──3306�
                                  volume wordpress_data  volume mariadb_data
 ```
 
-Le projet suit l'arborescence suivante :
+The project follows this folder structure:
 
 ```
 inception/
@@ -99,9 +99,9 @@ inception/
 ├── README.md
 ├── USER_DOC.md
 ├── DEV_DOC.md
-├── secrets/               (non versionné)
+├── secrets/               (not versioned)
 └── srcs/
-    ├── .env               (non versionné)
+    ├── .env               (not versioned)
     ├── docker-compose.yml
     └── requirements/
         ├── mariadb/
@@ -109,20 +109,20 @@ inception/
         └── nginx/
 ```
 
-### Comparaisons
+### Comparisons
 
-#### Machines virtuelles et Docker
+#### Virtual machines and Docker
 
-Une machine virtuelle émule un ordinateur complet, avec son propre noyau et son propre système d'exploitation. Elle est lourde, mais l'isolation est forte. Docker partage le noyau de la machine hôte et isole seulement les processus, le système de fichiers et le réseau. Un conteneur démarre en quelques secondes et consomme peu de ressources, mais son isolation est plus faible qu'une VM. Ici, Docker tourne déjà dans une VM : la VM isole le projet de la machine hôte, et Docker isole les services entre eux.
+A virtual machine emulates a complete computer, with its own kernel and its own operating system. It is heavy, but the isolation is strong. Docker shares the host machine's kernel and only isolates processes, the file system, and the network. A container starts in a few seconds and uses few resources, but its isolation is weaker than a VM's. Here, Docker already runs inside a VM: the VM isolates the project from the host machine, and Docker isolates the services from one another.
 
-#### Secrets et variables d'environnement
+#### Secrets and environment variables
 
-Les variables d'environnement sont visibles avec `docker inspect` et `docker exec <conteneur> env`. Elles conviennent aux réglages non sensibles, comme le nom de la base ou le domaine. Les secrets Docker sont montés comme fichiers dans `/run/secrets/` au démarrage du conteneur. Ils n'apparaissent pas dans l'image ni dans `docker inspect`. Dans ce projet, les mots de passe sont des secrets, et le reste de la configuration est dans `.env`.
+Environment variables are visible through `docker inspect` and `docker exec <container> env`. They suit non-sensitive settings, such as the database name or the domain. Docker secrets are mounted as files in `/run/secrets/` when the container starts. They do not appear in the image or in `docker inspect`. In this project, the passwords are secrets, and the rest of the configuration lives in `.env`.
 
-#### Réseau Docker et réseau host
+#### Docker network and host network
 
-Avec le mode `host`, le conteneur partage la pile réseau de la machine : il n'y a plus d'isolation, et deux services ne peuvent pas utiliser le même port. Avec un réseau `bridge` défini par l'utilisateur, comme `inception`, chaque conteneur reçoit sa propre adresse privée, et Docker résout les noms de services. Seul NGINX publie un port (443) vers l'extérieur.
+With the `host` mode, the container shares the machine's network stack: there is no isolation anymore, and two services cannot use the same port. With a user-defined `bridge` network, such as `inception`, each container gets its own private address, and Docker resolves service names. Only NGINX publishes a port (443) to the outside.
 
-#### Volumes Docker et bind mounts
+#### Docker volumes and bind mounts
 
-Un bind mount relie directement un dossier de l'hôte à un conteneur. Il dépend du chemin exact sur la machine et n'est pas géré par Docker. Un volume est un objet géré par Docker, qui existe indépendamment du conteneur. Dans ce projet, les volumes `mariadb_data` et `wordpress_data` sont des volumes nommés dont le stockage est fixé dans `~/data`. Cette configuration répond à l'exigence de volumes nommés, mais un bind mount est utilisé en dessous : c'est une limite à connaître.
+A bind mount directly links a folder on the host to a container. It depends on the exact path on the machine and is not managed by Docker. A volume is an object managed by Docker, which exists independently of any container. In this project, the `mariadb_data` and `wordpress_data` volumes are named volumes whose storage is set to `~/data`. This setup meets the requirement for named volumes, but a bind mount is used underneath: this is a limitation to be aware of.
